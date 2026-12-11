@@ -72,6 +72,10 @@ export class AppComponent implements OnDestroy {
   
   result = '';
   soundOn = true;
+  private backgroundMusic: HTMLAudioElement | null = null;
+  private birthdayMusic: HTMLAudioElement | null = null;
+  private musicFadeTimer: ReturnType<typeof setInterval> | null = null;
+  private cakeMusicStarted = false;
   spinning = false;
   wheelRotation = 0;
   wheelOutcomeMessage = '';
@@ -253,10 +257,10 @@ export class AppComponent implements OnDestroy {
     }, 40);
   }
 
-    chooseCake(): void {
+  chooseCake(): void {
     if (!this.castleWelcomeVisible) return;
-
     this.cakeSceneVisible = true;
+    this.switchToBirthdayMusic();
     this.tone(740, .2);
   }
 
@@ -330,6 +334,7 @@ export class AppComponent implements OnDestroy {
 
   openEnvelope(): void {
     if (this.envState !== 'closed') return;
+    this.startBackgroundMusic();
     this.envState = 'open'; this.tone(520, .15);
     window.setTimeout(() => { this.envState = 'reading'; this.tone(784, .3); this.burstConfetti(30); }, 1500);
   }
@@ -582,7 +587,74 @@ spinWheel(): void {
     this.result = '';
     this.rewardVisible = false;
   }
-  toggleSound(): void { this.soundOn = !this.soundOn; if (this.soundOn) this.tone(); }
+  toggleSound(): void {
+    this.soundOn = !this.soundOn;
+    if (!this.soundOn) {
+      if (this.musicFadeTimer) window.clearInterval(this.musicFadeTimer);
+      this.musicFadeTimer = null;
+      this.backgroundMusic?.pause();
+      this.birthdayMusic?.pause();
+      return;
+    }
+    if (this.cakeMusicStarted) {
+      this.backgroundMusic?.pause();
+      this.startBirthdayMusic();
+    } else {
+      this.startBackgroundMusic();
+    }
+    this.tone();
+  }
+
+  private startBackgroundMusic(): void {
+    if (!this.soundOn || this.cakeMusicStarted) return;
+    if (!this.backgroundMusic) {
+      this.backgroundMusic = new Audio('assets/alanajordan-carnival-318834.mp3');
+      this.backgroundMusic.loop = true;
+      this.backgroundMusic.volume = .28;
+    }
+    void this.backgroundMusic.play().catch(() => {});
+  }
+
+  private switchToBirthdayMusic(): void {
+    this.cakeMusicStarted = true;
+    if (this.musicFadeTimer) window.clearInterval(this.musicFadeTimer);
+    this.musicFadeTimer = null;
+    if (!this.soundOn) {
+      this.backgroundMusic?.pause();
+      return;
+    }
+    if (!this.backgroundMusic || this.backgroundMusic.paused) {
+      this.backgroundMusic?.pause();
+      this.startBirthdayMusic();
+      return;
+    }
+    this.musicFadeTimer = window.setInterval(() => {
+      if (!this.soundOn || !this.backgroundMusic) {
+        if (this.musicFadeTimer) window.clearInterval(this.musicFadeTimer);
+        this.musicFadeTimer = null;
+        this.backgroundMusic?.pause();
+        return;
+      }
+      this.backgroundMusic.volume = Math.max(0, this.backgroundMusic.volume - .035);
+      if (this.backgroundMusic.volume <= 0) {
+        if (this.musicFadeTimer) window.clearInterval(this.musicFadeTimer);
+        this.musicFadeTimer = null;
+        this.backgroundMusic.pause();
+        this.startBirthdayMusic();
+      }
+    }, 50);
+  }
+
+  private startBirthdayMusic(): void {
+    if (!this.soundOn) return;
+    if (!this.birthdayMusic) {
+      this.birthdayMusic = new Audio('assets/Happy_Birthday_to_You.ogg');
+      this.birthdayMusic.loop = false;
+      this.birthdayMusic.volume = .75;
+    }
+    if (this.birthdayMusic.ended) return;
+    void this.birthdayMusic.play().catch(() => {});
+  }
   private tone(freq = 600, duration = .08): void {
     if (!this.soundOn) return;
     try {
@@ -1096,8 +1168,11 @@ retryBalloonGame(): void {
     if (this.journeyTimer) window.clearInterval(this.journeyTimer);
     if (this.ticketPopupTimer) window.clearTimeout(this.ticketPopupTimer);
     if (this.ticketExchangeTimer) {
-    window.clearTimeout(this.ticketExchangeTimer);
-  }
+      window.clearTimeout(this.ticketExchangeTimer);
+    }
+    if (this.musicFadeTimer) window.clearInterval(this.musicFadeTimer);
+    this.backgroundMusic?.pause();
+    this.birthdayMusic?.pause();
   }
 
 }
