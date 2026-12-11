@@ -1,0 +1,972 @@
+<div class="app-shell">
+  <div class="confetti-layer" aria-hidden="true">
+    <i *ngFor="let c of confetti"
+       [style.left.%]="c.x" [style.--dx.px]="c.dx" [style.--rot.deg]="c.rot"
+       [style.--s.px]="c.size" [style.--dur.ms]="c.dur"
+       [style.background]="c.color" [style.animation-delay.ms]="c.delay"></i>
+  </div>
+
+  <header class="topbar" *ngIf="screen !== 'envelope' && screen !== 'journey' && screen !== 'map' && screen !== 'final'">
+    <a class="logo" (click)="screen='welcome'"><span class="logo-mark">✦</span> BIRTHDAY QUEST</a>
+    <div class="top-actions">
+      <div class="ticket-counter">🎟️ <b *ngFor="let t of [quest.tickets]" class="bump">{{ t }}</b><span> tickets</span></div>
+      <button class="sound-toggle" (click)="toggleSound()" [attr.aria-label]="soundOn ? 'Couper le son' : 'Activer le son'">{{ soundOn ? '♫' : '♪' }}</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="envelope-screen" *ngIf="screen === 'envelope'" [class.is-open]="envState !== 'closed'">
+      <div class="env-twinkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i><i>✦</i><i>✧</i></div>
+
+      <h1 class="arch-title" [attr.aria-label]="quest.content.envelope.title">
+        <svg viewBox="0 30 800 250" aria-hidden="true">
+          <path id="arch-path" d="M 70 260 A 520 520 0 0 1 730 260" fill="none"/>
+          <text>
+            <textPath href="#arch-path" startOffset="50%" text-anchor="middle">
+              <tspan class="arch-a">Birthday</tspan><tspan class="arch-b" dx="22">Quest</tspan>
+            </textPath>
+          </text>
+        </svg>
+      </h1>
+
+      <div class="envelope-mascot">
+        <img src="assets/birthday-bunny.png" alt="Ton petit lapin">
+        <div class="envelope-mascot-note">
+          Coucou Ngoma ! J'ai une lettre pour toi. ♡
+        </div>
+      </div>
+
+      <div class="env-wrap">
+        <div class="env-stage" [ngClass]="'st-' + envState">
+          <span class="spark" *ngFor="let s of sparks" [style.--x.px]="s.x" [style.--y.px]="s.y" [style.animation-delay.ms]="s.delay">✦</span>
+
+          <div class="envelope" role="button" tabindex="0"
+               [attr.aria-label]="envState === 'closed' ? 'Ouvrir l\'enveloppe' : 'Enveloppe ouverte'"
+               (click)="openEnvelope()" (keydown.enter)="openEnvelope()" (keydown.space)="openEnvelope(); $event.preventDefault()">
+            <div class="env-back"></div>
+
+            <div class="env-letter">
+              <div class="letter-kicker">✦ {{ quest.content.envelope.kicker }} ✦</div>
+              <h2 class="letter-mission">{{ quest.content.envelope.mission }}</h2>
+              <p class="letter-chosen">{{ quest.content.envelope.chosen }}</p>
+              <p class="letter-sorry">{{ quest.content.envelope.sorry }}</p>
+            </div>
+
+            <svg class="env-front" viewBox="0 0 340 230" preserveAspectRatio="none" aria-hidden="true">
+              <polygon points="0,0 170,122 340,0 340,230 0,230" class="f-fill"/>
+              <polyline points="0,230 170,128 340,230" class="f-line"/>
+              <polyline points="0,0 170,122 340,0" class="f-line"/>
+            </svg>
+
+            <svg class="env-flap" viewBox="0 0 340 130" preserveAspectRatio="none" aria-hidden="true">
+              <polygon points="0,0 340,0 170,126" class="flap-fill"/>
+            </svg>
+
+            <div class="env-seal" aria-hidden="true">✦</div>
+            <div class="env-name">{{ quest.content.envelope.to }}</div>
+          </div>
+        </div>
+
+        <div class="env-hint" *ngIf="envState === 'closed'">✦ {{ quest.content.envelope.hint }} ✦</div>
+        <div class="env-cta" *ngIf="envState === 'reading'">
+          <div class="env-actions">
+            <button class="btn-primary" (click)="acceptMission()">{{ quest.content.envelope.accept }} <span>↗</span></button>
+            <button class="btn-refuse" [class.dodging]="refuseDodges > 1"
+                    [style.--dodge-x]="refuseX + 'px'" [style.--dodge-y]="refuseY + 'px'"
+                    (click)="refuseMission()" (pointerenter)="dodgeRefuse()">
+              {{ refuseLabel }}
+            </button>
+          </div>
+          <div class="tiny">{{ refuseMessage || quest.content.envelope.noChoice }}</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="journey-screen" *ngIf="screen === 'journey'">
+      <div class="journey-glow"></div>
+      <div class="journey-content">
+        <div class="journey-kicker">✦ UN PETIT VOYAGE MAGIQUE ✦</div>
+        <ng-container *ngFor="let m of [journeyMessages[journeyIndex]]">
+          <h1 class="journey-anim">{{ m.title }}</h1>
+          <p class="journey-message journey-anim">{{ m.message }}</p>
+        </ng-container>
+        <div class="journey-image-frame" [class.image-change]="journeyImageChanging">
+          <ng-container *ngFor="let src of [journeyImages[journeyIndex]]">
+            <img class="journey-img-anim" [src]="src" [alt]="journeyMessages[journeyIndex].alt">
+          </ng-container>
+          <span class="journey-spark spark-one">✦</span>
+          <span class="journey-spark spark-two">✧</span>
+          <span class="journey-spark spark-three">✦</span>
+        </div>
+        <div class="journey-progress-wrap">
+          <div class="journey-progress-label"><span>EN ROUTE VERS LE ROYAUME</span><b>{{ journeyProgress }}%</b></div>
+          <div class="journey-progress"><i [style.width.%]="journeyProgress"></i></div>
+          <div class="journey-dots"><span *ngFor="let item of journeyImages; let i=index" [class.active]="i === journeyIndex" [class.passed]="i < journeyIndex"></span></div>
+        </div>
+        <div class="journey-footnote">Installe-toi confortablement… la magie arrive. ✨</div>
+      </div>
+    </section>
+
+    <section class="kingdom-fullscreen" *ngIf="screen === 'map'">
+      <div class="kingdom-backdrop"></div>
+
+      <div class="welcome-letter-overlay" *ngIf="welcomeLetterOpen">
+        <div class="welcome-letter-layout">
+          <div class="welcome-mascot"><img src="assets/birthday-bunny.png" alt="Ton compagnon et mascotte du royaume"><div class="welcome-mascot-caption">Ton compagnon de jeu 🐰</div></div>
+          <article class="welcome-letter" role="dialog" aria-modal="true" aria-labelledby="welcome-letter-title">
+          <span class="letter-corner letter-corner-top">✧</span>
+          <span class="letter-corner letter-corner-bottom">✦</span>
+          <button class="letter-x" (click)="closeWelcomeLetter()" aria-label="Fermer la lettre">×</button>
+          <div class="letter-seal">♡</div>
+          <div class="letter-eyebrow">✦ UN PETIT MOT ROYAL · RIEN QUE POUR TOI ✦</div>
+          <h2 id="welcome-letter-title">Bienvenue dans ton royaume,<br><em>Ngoma</em> ♡</h2>
+          <div class="letter-divider"><span>✧</span></div>
+          <p class="letter-salutation">Coucou, reine du jour !</p>
+          <p class="letter-copy">Chaque recoin de ce petit royaume cache une surprise, chaque attraction réserve un trésor et aujourd’hui, tout cet endroit est à toi.</p>
+          <p class="letter-flirty">Je serai juste à côté pour t’expliquer les jeux, t’encourager et veiller à ce que tu ne rates aucune surprise. 🐰</p>
+          <p class="letter-have-fun">Amuse-toi bien, et que la magie commence !</p>
+          <p class="letter-signature">Ton fidèle compagnon de royaume ✦</p>
+          <button class="letter-close-button" (click)="closeWelcomeLetter()">Découvrir le royaume <span>♡</span></button>
+        </article>
+        </div>
+      </div>
+      <button class="hamburger-button" (click)="menuOpen = !menuOpen" [attr.aria-label]="menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'">
+        <span [class.open]="menuOpen"></span><span [class.open]="menuOpen"></span><span [class.open]="menuOpen"></span>
+      </button>
+      <div class="kingdom-brand"><span>✦</span><div><b>Birthday Quest</b><small>LE ROYAUME MAGIQUE DE NGOMA</small></div></div>
+      <div class="kingdom-hud">
+        <div class="hud-ticket"><span>⭐</span><div><b *ngFor="let t of [quest.tickets]" class="bump">{{t}}</b><small>TICKETS</small></div></div>
+        <div class="hud-progress"><div><b *ngFor="let n of [quest.completedCount]" class="bump">{{n}}/4</b><small>AVENTURES</small></div><i><span [style.width.%]="quest.completedCount * 25"></span></i></div>
+        <button class="hud-sound" (click)="toggleSound()">{{soundOn ? '♫' : '♪'}}</button>
+      </div>
+
+      <div class="kingdom-welcome">Bienvenue dans ton royaume, <b>Ngoma</b> ! <span>♡</span></div>
+      <div class="kingdom-map-art" aria-label="Carte du royaume magique">
+        <div class="map-vignette"></div>
+        <div class="map-pin pin-arcade">
+          <button (click)="openGame('cups')" [class.visited]="quest.isDone('cups')"><span>🥤</span><b>Les gobelets magiques</b><small>{{quest.isDone('cups') ? 'ATTRACTION VALIDÉE ✓' : 'RETROUVE LA BALLE · +3 TICKETS'}}</small></button>
+        </div>
+        <div class="map-pin pin-wheel">
+          <button (click)="openGame('wheel')" [class.visited]="quest.isDone('wheel')"><span>🎡</span><b>La roue des rêves</b><small>{{quest.isDone('wheel') ? 'ATTRACTION VALIDÉE ✓' : 'TENTE TA CHANCE'}}</small></button>
+        </div>
+        <div class="map-pin pin-coaster">
+          <button (click)="openGame('balloons')" [class.visited]="quest.isDone('balloons')"><span>🎈</span><b>Éclate-ballons</b><small>{{quest.isDone('balloons') ? 'ATTRACTION VALIDÉE ✓' : 'FAIS ÉCLATER LES BALLONS'}}</small></button>
+        </div>
+        <div class="map-pin pin-candy">
+          <button (click)="openGame('claw')" [class.visited]="quest.isDone('claw')"><span>🧸</span><b>Machine à cadeaux</b><small>{{quest.isDone('claw') ? 'ATTRACTION VALIDÉE ✓' : 'UN CADEAU T’ATTEND'}}</small></button>
+        </div>
+        <button class="map-center-label castle-hotspot" (click)="openCastle()" [disabled]="quest.completedCount !== 4" [class.castle-unlocked]="quest.completedCount === 4">
+          <span>🏰</span><b>LE CHÂTEAU</b><small>{{quest.completedCount === 4 ? 'CLIQUE POUR TA SURPRISE ✨' : 'VERROUILLÉ · 4/4'}}</small>
+        </button>
+      </div>
+
+      <div class="kingdom-bottom">
+        <div class="companion-tip"><img src="assets/birthday-bunny.png" alt="Ton petit lapin guide"><p><b>Psst, Ngoma !</b><br>{{quest.completedCount === 4 ? 'Le château est ouvert ! Clique dessus pour ta surprise. 🏰' : "J'ai entendu dire qu'il y avait des cadeaux à gagner… 👀"}}</p></div>
+        <button class="treasure-button" *ngIf="quest.completedCount !== 4" (click)="showFinal()" [disabled]="quest.completedCount !== 4">
+          <span>🎁</span><div><b>Le trésor d'anniversaire</b><small>{{quest.completedCount === 4 ? 'TOUT EST PRÊT · OUVRIR' : 'TERMINE LES 4 ATTRACTIONS'}}</small></div><i>→</i>
+        </button>
+      </div>
+
+      <div class="kingdom-toast" *ngIf="toastMessage">{{toastMessage}}</div>
+      <div class="drawer-scrim" *ngIf="menuOpen" (click)="menuOpen = false"></div>
+      <aside class="kingdom-drawer" [class.drawer-open]="menuOpen">
+        <div class="drawer-head"><div class="drawer-emblem">♛</div><div><b>Birthday Quest</b><small>ÉDITION SPÉCIALE NGOMA ♡</small></div><button (click)="menuOpen = false">×</button></div>
+        <div class="drawer-profile"><div class="profile-avatar">🐰</div><div><b>Ngoma</b><small>Invitée royale · Niveau VIP</small></div><span>✦</span></div>
+        <nav>
+          <button class="selected" (click)="navigateMenu('home')"><span>⌂</span> Accueil <i>✦</i></button>
+          <button (click)="navigateMenu('map')"><span>♧</span> La carte du royaume</button>
+          <button (click)="navigateMenu('attractions')"><span>🎠</span> Les attractions</button>
+          <button (click)="navigateMenu('rewards')"><span>🎁</span> Récompenses <em>{{quest.completedCount}}/4</em></button>
+          <button (click)="navigateMenu('profile')"><span>♕</span> Mon profil</button>
+          <div class="drawer-separator"></div>
+          <button (click)="navigateMenu('settings')"><span>⚙</span> Ambiance & musique</button>
+          <button (click)="navigateMenu('about')"><span>♡</span> À propos du royaume</button>
+        </nav>
+        <div class="drawer-footer">FAIT AVEC UN PEU TROP D'EFFORT<br>ET BEAUCOUP DE ✦ POUR TOI.</div>
+      </aside>
+    </section>
+
+    <section class="game-screen" *ngIf="screen === 'game' && game">
+    <div class="ticket-reward-popup" *ngIf="ticketPopupVisible">
+    <div class="ticket-popup-icon">🎟️</div>
+    <div class="ticket-popup-text">
+      <b>+1</b>
+      <small>TICKET GAGNÉ !</small>
+    </div>
+    <span class="ticket-popup-spark">✦</span>
+    </div>
+      <button class="back-link" (click)="back()">← Retour au carnaval</button>
+      <div class="game-progress-card">
+        <div><b>{{quest.completedCount}} / 4 attractions</b><small>{{progressPercent}}% terminé</small></div>
+        <div class="game-progress-track"><span [style.width.%]="progressPercent"></span></div>
+      </div>
+      <div class="game-panel" [ngSwitch]="game">
+        <div class="bunny-guide" *ngIf="game">
+          <img src="assets/birthday-bunny.png" alt="Petit lapin guide">
+          <div class="bunny-speech"><b>Ton guide 🐰</b><p>{{bunnyGuideMessage}}</p></div>
+        </div>
+        <ng-container *ngSwitchCase="'cups'">
+          <div class="game-kicker">ATTRACTION 01 · LES GOBELETS MAGIQUES</div>
+          <div class="game-icon">✨</div>
+          <h2>Les gobelets magiques</h2>
+          <p>Une petite balle magique, trois gobelets dorés. Observe bien leur mélange, puis retrouve sous lequel se cache la balle !</p>
+
+          <div class="shell-game">
+            <div class="shell-instruction" [class.instruction-won]="quest.isDone('cups')">{{shellMessage}}</div>
+            <div class="shell-table" [class.table-shuffling]="shellPhase === 'shuffle'">
+              <div class="shell-ball" [class.ball-visible]="cupBallVisible"
+                   [style.left.%]="cupPositions[ballUnderCup]" aria-label="Balle magique"></div>
+
+              <button class="shell-cup" *ngFor="let cupId of cupIds"
+                      [style.left.%]="cupPositions[cupId]"
+                      [class.cup-lifting]="movingCupIds.includes(cupId)"
+                      [class.intro-lifted]="shellPhase === 'ready' && cupId === ballUnderCup"
+                      [class.lifted]="cupsRevealed && (shellSelectedCup === cupId || ballUnderCup === cupId)"
+                      [class.cup-active]="shellPhase === 'guess'"
+                      [disabled]="shellPhase !== 'guess' || quest.isDone('cups')"
+                      (click)="chooseCup(cupId)" [attr.aria-label]="'Choisir le gobelet ' + (cupId + 1)">
+                <span class="cup-rim"></span>
+                <span class="cup-body"><i>✦</i><b>♛</b><i>✦</i></span>
+                <span class="cup-foot"></span>
+              </button>
+              <div class="shell-table-glow"></div>
+            </div>
+
+            <div class="shell-controls">
+              <button class="btn-dark" *ngIf="shellPhase === 'ready' && !quest.isDone('cups')" (click)="startCupShuffle()">Cacher la balle et mélanger ✨</button>
+              <div class="shell-watching" *ngIf="shellPhase === 'shuffle'"><span class="tiny-orbit">✧</span> La magie opère… reste bien attentive !</div>
+              <div class="shell-watching" *ngIf="shellPhase === 'guess'">Choisis un gobelet… fais confiance à ton instinct ! 👀</div>
+              <button class="btn-dark" *ngIf="shellPhase === 'reveal' && !quest.isDone('cups')" (click)="resetShellRound()">Recommencer ↻</button>
+              <div class="shell-complete" *ngIf="quest.isDone('cups')">REINE DE LA MAGIE · +3 TICKETS ✦</div>
+            </div>
+          </div>
+        </ng-container>
+        <ng-container *ngSwitchCase="'balloons'">
+          <div class="game-kicker">
+            ATTRACTION 02 · ÉCLATE-BALLONS
+          </div>
+          <div class="game-icon">🎈</div>
+          <h2>Éclate-ballons</h2>
+          <p>
+            Éclate 7 ballons en moins de 60 secondes !
+            Attention, ils disparaissent vite !
+          </p>
+          <div class="balloon-arcade">
+            <!-- Compteur et chronomètre -->
+            <div class="balloon-hud">
+              <div class="balloon-stat">
+                <small>BALLONS ÉCLATÉS</small>
+                <b>{{ balloonsPopped }} / 7</b>
+              </div>
+              <div class="balloon-timer"
+                  [class.timer-danger]="balloonTimeLeft <= 10">
+                <span>⏱</span>
+                <b>{{ balloonTimeLeft }}</b>
+                <small>SECONDES</small>
+              </div>
+            </div>
+            <!-- Zone de jeu -->
+            <div class="balloon-game-field"
+                #balloonField>
+              <!-- Ballons aléatoires -->
+              <button
+                class="floating-balloon"
+                *ngFor="let balloon of activeBalloons; trackBy: trackBalloon"
+                [attr.data-balloon-id]="balloon.id"
+                [class.balloon-popping]="balloon.popping"
+                [class.balloon-popping]="balloon.hit"
+                [style.--rise-duration]="balloon.riseDuration + 'ms'"
+                [style.--rise-distance]="balloon.riseDistance + 'px'"
+                [style.--sway-duration]="balloon.swayDuration + 'ms'"
+                [style.left.%]="balloon.x"
+                [style.top.%]="balloon.y"
+                [disabled]="balloon.hit || balloonGameState !== 'playing'"
+                (click)="throwDartAtBalloon(balloon)">
+                <span class="balloon-graphic"
+                      [style.--balloon-color]="balloon.color">
+                </span>
+                <span class="balloon-string"></span>
+              </button>
+
+              <!-- Fléchettes animées -->
+          <span
+            class="dart-shot"
+            *ngFor="let dart of dartShots"
+            [style.left.%]="dart.x"
+            [style.top.%]="dart.y"
+            [style.--from-x.px]="dart.fromX"
+            [style.--from-y.px]="dart.fromY"
+            [style.--mid-x.px]="dart.midX"
+            [style.--mid-y.px]="dart.midY"
+            [style.--angle]="dart.angle + 'deg'">
+
+            <svg viewBox="0 0 120 28"
+                xmlns="http://www.w3.org/2000/svg">
+
+              <!-- Empennage de la fléchette -->
+              <path d="M4 2 L30 9 L38 14 L30 19 L4 26 L12 14 Z"
+                    fill="#d94f78"
+                    stroke="#812e55"
+                    stroke-width="1.2"/>
+
+              <!-- Détail des ailettes -->
+              <path d="M8 5 L27 11 L30 14 L12 12 Z"
+                    fill="#ffb8d0"/>
+
+              <path d="M8 23 L27 17 L30 14 L12 16 Z"
+                    fill="#a82e59"/>
+
+              <!-- Tige métallique -->
+              <line x1="29" y1="14" x2="77" y2="14"
+                    stroke="#8c96a7" stroke-width="3"/>
+
+              <line x1="31" y1="12.5" x2="76" y2="12.5"
+                    stroke="#ffffff" stroke-width="0.8"/>
+
+              <!-- Corps strié -->
+              <path d="M70 9 H91 L98 14 L91 19 H70 Z"
+                    fill="#b8c2d1"
+                    stroke="#596579"
+                    stroke-width="1"/>
+
+              <g stroke="#606b7e" stroke-width="1.4">
+                <line x1="74" y1="9" x2="74" y2="19"/>
+                <line x1="79" y1="9" x2="79" y2="19"/>
+                <line x1="84" y1="9" x2="84" y2="19"/>
+                <line x1="89" y1="10" x2="89" y2="18"/>
+              </g>
+
+              <!-- Pointe en acier -->
+              <path d="M94 10 L120 14 L94 18 Z"
+                    fill="#e1e7ef"
+                    stroke="#626c7a"
+                    stroke-width="0.8"/>
+
+              <path d="M96 11 L116 14 L96 14 Z"
+                    fill="#ffffff"
+                    opacity="0.8"/>
+
+            </svg>
+
+          </span>
+
+          <span
+            class="dart-impact"
+            *ngIf="wallDart"
+            [class.dart-impact-fading]="wallDartFading"
+            [style.left.%]="wallDart.x"
+            [style.top.%]="wallDart.y"
+            [style.--angle]="wallDart.angle + 'deg'">
+            <svg viewBox="0 0 120 28" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 2 L30 9 L38 14 L30 19 L4 26 L12 14 Z" fill="#d94f78" stroke="#812e55" stroke-width="1.2"/>
+              <path d="M8 5 L27 11 L30 14 L12 12 Z" fill="#ffb8d0"/>
+              <path d="M8 23 L27 17 L30 14 L12 16 Z" fill="#a82e59"/>
+              <line x1="29" y1="14" x2="77" y2="14" stroke="#8c96a7" stroke-width="3"/>
+              <line x1="31" y1="12.5" x2="76" y2="12.5" stroke="#ffffff" stroke-width="0.8"/>
+              <path d="M70 9 H91 L98 14 L91 19 H70 Z" fill="#b8c2d1" stroke="#596579" stroke-width="1"/>
+              <path d="M94 10 L120 14 L94 18 Z" fill="#e1e7ef" stroke="#626c7a" stroke-width="0.8"/>
+            </svg>
+          </span>
+
+          <!-- Fléchette plantée dans le mur après impact -->
+          <span
+            class="dart-impact"
+            *ngIf="wallDart"
+            [style.left.%]="wallDart.x"
+            [style.top.%]="wallDart.y"
+            [style.--angle]="wallDart.angle + 'deg'">
+
+            <svg viewBox="0 0 120 28" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 2 L30 9 L38 14 L30 19 L4 26 L12 14 Z"
+                    fill="#d94f78" stroke="#812e55" stroke-width="1.2"/>
+              <path d="M8 5 L27 11 L30 14 L12 12 Z" fill="#ffb8d0"/>
+              <path d="M8 23 L27 17 L30 14 L12 16 Z" fill="#a82e59"/>
+              <line x1="29" y1="14" x2="77" y2="14"
+                    stroke="#8c96a7" stroke-width="3"/>
+              <line x1="31" y1="12.5" x2="76" y2="12.5"
+                    stroke="#ffffff" stroke-width="0.8"/>
+              <path d="M70 9 H91 L98 14 L91 19 H70 Z"
+                    fill="#b8c2d1" stroke="#596579" stroke-width="1"/>
+              <path d="M94 10 L120 14 L94 18 Z"
+                    fill="#e1e7ef" stroke="#626c7a" stroke-width="0.8"/>
+            </svg>
+          </span>
+              <!-- Écran de défaite -->
+              <div class="balloon-end-overlay"
+                  *ngIf="balloonGameState === 'lost'">
+
+                <div class="end-icon">⏰</div>
+
+                <h3>Temps écoulé !</h3>
+
+                <p>
+                  Tu as éclaté {{ balloonsPopped }} ballon(s) sur 7.
+                </p>
+
+                <button class="btn-dark"
+                        (click)="retryBalloonGame()">
+
+                  Réessayer ↻
+
+                </button>
+
+              </div>
+
+            </div>
+
+            <!-- Instructions -->
+            <div class="balloon-instructions"
+                *ngIf="balloonGameState === 'playing'">
+
+              <span>🎯</span>
+              Clique sur les ballons avant qu'ils disparaissent !
+
+            </div>
+
+            <div class="balloon-success"
+                *ngIf="balloonGameState === 'won'">
+
+              ✦ DÉFI RÉUSSI ! ✦
+
+            </div>
+
+          </div>
+
+        </ng-container>
+        <ng-container *ngSwitchCase="'wheel'">
+          <div class="game-kicker">ATTRACTION 03 · LA GRANDE ROUE DES MESSAGES</div>
+          <div class="game-icon">🎡</div>
+          <h2>La roue des petits mots</h2>
+          <p>Lis les messages sur la roue… puis lance-la pour découvrir celui qui t’est réservé. 💗</p>
+
+          <div class="play-area wheel-area">
+            <div class="wheel-stage">
+              <span class="wheel-pointer">▼</span>
+              <div class="wheel-disc" [style.transform]="'rotate(' + wheelRotation + 'deg)'" [class.wheel-spinning]="spinning">
+                <div class="wheel-label" *ngFor="let segment of wheelSegments; let i = index"
+                     [style.transform]="'rotate(' + (i * 45) + 'deg) translateY(var(--wheel-label-radius)) rotate(' + (-i * 45) + 'deg)'">
+                  {{segment.label}}
+                </div>
+                <div class="wheel-hub"><span>✦</span><small>NGOMA</small></div>
+              </div>
+            </div>
+
+            <button class="btn-dark wheel-spin-button" (click)="spinWheel()" [disabled]="spinning || quest.isDone('wheel')">
+              {{quest.isDone('wheel') ? 'Message révélé ✓' : spinning ? 'La roue tourne…' : 'Lancer la grande roue ✨'}}
+            </button>
+
+            <div class="wheel-outcome" *ngIf="wheelOutcomeMessage" [class.wheel-outcome-lost]="!wheelWon" [class.wheel-outcome-won]="wheelWon">
+              <span>{{wheelWon ? '✦ TON MESSAGE ✦' : 'OUPS, PAS CETTE FOIS !'}}</span>
+              <b>{{wheelOutcomeMessage}}</b>
+              <div class="win-reward" *ngIf="wheelWon && rewardVisible">
+                <div class="ticket-flight"><span class="ticket-stamp">🎟</span><span class="ticket-stamp">🎟</span><span class="ticket-stamp">🎟</span></div>
+                <strong>+3 TICKETS DORÉS !</strong>
+                <p>Un petit cadeau de plus pour toi. ✨</p>
+              </div>
+              <button class="btn-dark" *ngIf="!wheelWon" (click)="spinWheel()">Retenter ma chance ↻</button>
+              <button class="btn-dark" *ngIf="wheelWon" (click)="back()">Retourner au carnaval</button>
+            </div>
+          </div>
+        </ng-container>
+        <ng-container *ngSwitchCase="'claw'">
+
+          <div class="game-kicker">ATTRACTION 04 · MACHINE À CADEAUX</div>
+
+          <div class="game-icon">🧸</div>
+          <h2>La machine à cadeaux</h2>
+          <p>Dirige la pince et tente de récupérer un cadeau !</p>
+
+          <div class="claw-arcade">
+
+            <!-- Compteur -->
+            <div class="claw-top-info">
+              <div>
+                <small>TENTATIVE</small>
+                <b>{{clawAttempt}}</b>
+              </div>
+
+              <div class="claw-status-label">
+                {{clawMessage}}
+              </div>
+            </div>
+
+            <!-- Vitrine de la machine -->
+            <div class="claw-cabinet" #clawCabinet>
+
+              <div class="claw-cabinet-top">
+                <span>✦ CADEAUX DU ROYAUME  ✦</span>
+              </div>
+
+              <!-- Rail de déplacement -->
+              <div class="claw-horizontal-rail"></div>
+              <div class="claw-depth-rail"></div>
+
+              <!-- Cadeaux -->
+              <ng-container *ngFor="let prize of clawPrizes">
+
+                <div class="claw-prize"
+                    *ngIf="!prize.collected"
+                    [style.left.%]="prize.x"
+                    [style.top.%]="prize.y"
+                    [class.prize-selected]="clawSelectedPrize === prize.id && clawPhase !== 'aiming'">
+
+                  <span>{{prize.emoji}}</span>
+
+                </div>
+
+              </ng-container>
+
+              <!-- Pince et mécanisme -->
+              <div class="claw-rig"
+                  [style.left.%]="clawX"
+                  [style.top.%]="clawY"
+                  [style.--cable]="clawDrop + 'px'"
+                  [style.--depth-scale]="clawDepthScale"
+                  [class.rig-transporting]="clawPhase === 'transporting'"
+                  [class.rig-descending]="clawPhase === 'descending'"
+                  [class.rig-dropping]="clawPhase === 'dropping'">
+
+                <div class="claw-carriage">
+                  <div class="carriage-light"></div>
+                </div>
+
+                <div class="claw-cable"></div>
+
+                <div class="claw-mechanism"
+                    [class.grip-closed]="clawClosed">
+
+                  <div class="claw-center"></div>
+
+                  <div class="claw-jaw claw-jaw-left"></div>
+                  <div class="claw-jaw claw-jaw-right"></div>
+                  <div class="claw-jaw claw-jaw-back"></div>
+
+                </div>
+
+                <div class="claw-held-prize"
+                    *ngIf="clawHoldingPrize"
+                    [class.prize-falling]="clawPhase === 'dropping'">
+
+                  {{clawHoldingPrize}}
+
+                </div>
+
+              </div>
+
+              <!-- Sortie des cadeaux -->
+              <div class="claw-exit">
+
+                <div class="claw-exit-label">SORTIE CADEAU</div>
+
+                <div class="claw-exit-opening"></div>
+
+                <div class="claw-collection-basket">
+                  <span *ngIf="clawPhase === 'won'">
+                    {{clawWonPrize}}
+                  </span>
+                  <span *ngIf="clawPhase !== 'won'">🎁</span>
+                </div>
+
+              </div>
+
+              <!-- Plancher -->
+              <div class="claw-floor"></div>
+
+            </div>
+
+            <!-- Contrôles façon console portable -->
+            <div class="claw-control-panel">
+
+              <div class="claw-direction-area">
+
+                <div class="psp-dpad">
+
+  <button class="pad-left"
+          type="button"
+          [disabled]="clawPhase !== 'aiming'"
+          (pointerdown)="startClawMovement('left')"
+          (pointerup)="stopClawMovement('left')"
+          (pointerleave)="stopClawMovement('left')"
+          (pointercancel)="stopClawMovement('left')">
+    ◀
+  </button>
+
+  <button class="pad-right"
+          type="button"
+          [disabled]="clawPhase !== 'aiming'"
+          (pointerdown)="startClawMovement('right')"
+          (pointerup)="stopClawMovement('right')"
+          (pointerleave)="stopClawMovement('right')"
+          (pointercancel)="stopClawMovement('right')">
+    ▶
+  </button>
+
+</div>
+
+                <small>FLÈCHES DE DÉPLACEMENT</small>
+
+              </div>
+
+              <div class="claw-action-area">
+
+                <button class="claw-grab-button"
+                        type="button"
+                        [disabled]="clawPhase !== 'aiming'"
+                        (click)="grabClawPrize()">
+
+                  <span>✊</span>
+                  ATTRAPER
+
+                </button>
+
+                <small>ESPACE SUR ORDINATEUR</small>
+
+              </div>
+
+            </div>
+
+            <!-- Message de fin en cas d'échec -->
+            <div class="claw-end-panel"
+                *ngIf="clawPhase === 'lost'">
+
+              <div class="claw-end-icon">😭</div>
+
+              <b>Oh non, elle a lâché le cadeau !</b>
+
+              <p>La prochaine sera peut-être la bonne.</p>
+
+              <button class="btn-dark"
+                      (click)="retryClawMachine()">
+
+                Réessayer ↻
+
+              </button>
+
+            </div>
+
+            <!-- Déjà gagné -->
+            <div class="claw-end-panel"
+                *ngIf="clawPhase === 'won' && quest.isDone('claw') && !result">
+
+              <div class="claw-end-icon">🎁</div>
+
+              <b>Bravo, cadeau récupéré !</b>
+
+              <p>Cette attraction est terminée.</p>
+
+            </div>
+
+          </div>
+
+        </ng-container>
+        <div class="result-box" *ngIf="result && game !== 'wheel'">
+          <div class="result-spark">✧</div>
+          <b>{{result}}</b>
+          <div class="win-reward" *ngIf="rewardVisible">
+            <div class="ticket-flight"><span class="ticket-stamp">🎟</span><span class="ticket-stamp">🎟</span><span class="ticket-stamp">🎟</span></div>
+            <strong>+3 TICKETS DORÉS !</strong>
+            <p>{{rewardMessage}}</p>
+            <small>Ta collection de tickets s’agrandit ! ✨</small>
+          </div>
+          <button class="btn-dark" (click)="back()">Retourner au carnaval</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="completion-overlay" *ngIf="completionPopupVisible" role="dialog" aria-modal="true">
+      <div class="completion-confetti" aria-hidden="true">✦　🎊　✧　🎉　✦　🎊　✧</div>
+      <div class="completion-card">
+        <img src="assets/birthday-bunny.png" alt="Le lapin qui félicite Ngoma">
+        <div class="completion-copy">
+          <span class="completion-kicker">✦ MISSION ACCOMPLIE ✦</span>
+          <h2>Bravo Ngoma !</h2>
+          <p>Tu as terminé toutes les attractions de ton royaume ! Je suis tellement fier de toi. ♡</p>
+          <div class="completion-progress"><span [style.width.%]="progressPercent"></span></div>
+          <b class="completion-percent">{{progressPercent}}% · 4/4 attractions</b>
+          <p class="castle-invitation">Maintenant, clique sur le château pour découvrir ta surprise finale… 🏰</p>
+          <button class="btn-primary" (click)="goToCastle()">Allons voir le château ! ✨</button>
+        </div>
+      </div>
+    </div>
+
+       <section class="birthday-room-screen" *ngIf="screen === 'final'">
+
+      <div class="room-confetti" *ngIf="!finalLetterVisible" aria-hidden="true">
+        <i *ngFor="let item of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]">✦</i>
+      </div>
+
+    
+        <div class="room-scene"
+      [class.cake-cut]="cakeCut"
+      [class.hall-blurred]="cakeSceneVisible">
+
+        <!-- ACCUEIL : LE SALON RESTE VISIBLE -->
+        <div class="castle-first-view" *ngIf="!cakeSceneVisible">
+
+          <div class="room-title">
+            <span>✦ LE PETIT SALON DES FÊTES ✦</span>
+            <h1>Bienvenue dans ton royaume</h1>
+          </div>
+
+          <!-- Le lapin arrive après l'ouverture des portes -->
+          <div class="castle-bunny-arrival"
+               *ngIf="castleWelcomeVisible">
+
+            <img src="assets/birthday-bunny.png"
+                 alt="Ton petit lapin guide">
+
+            <div class="room-speech">
+              Coucou Ngoma ! 🐰
+              <br><br>
+              Nous voilà enfin dans le salon des fêtes !
+              J'ai une petite question pour toi…
+              <br><br>
+              Tu préfères découper le gâteau avec moi ou continuer à explorer le royaume ?
+            </div>
+
+          </div>
+
+          <div class="castle-choice-buttons"
+               *ngIf="castleWelcomeVisible">
+
+            <button class="cake-action-button"
+                    (click)="chooseCake()">
+              🎂 Découper le gâteau
+            </button>
+
+            <button class="cake-action-button explore-button"
+                    (click)="continueExploring()">
+              🏰 Continuer à explorer
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- SCENE DU GATEAU : UNIQUEMENT APRES SON CHOIX -->
+        <div class="cake-choice-view" *ngIf="cakeSceneVisible">
+
+          <div class="room-title">
+            <span>✦ LE MOMENT GOURMAND ✦</span>
+            <h1>Un gâteau rien que pour toi !</h1>
+          </div>
+
+          <div class="room-welcome-bunny">
+            <img src="assets/birthday-bunny.png"
+                 alt="Ton lapin guide">
+
+            <div class="room-speech" *ngIf="!cakeCut">
+              Hihi ! C'est l'heure du gâteau ! Prends le couteau et découpe une jolie part. 🍰
+            </div>
+
+            <div class="room-speech" *ngIf="cakeCut && !cakeSliceEaten">
+              Voilà ta part ! Elle a l'air délicieuse. ♡
+            </div>
+
+            <div class="room-speech" *ngIf="cakeSliceEaten">
+              Miam ! Maintenant, découvrons ton dernier cadeau ! 🎁
+            </div>
+          </div>
+
+         
+          
+<div class="cake-table">
+
+  <!-- Gâteau entier en grand -> coup de couteau (CSS) -> scène du gâteau découpé -->
+  <div class="cake-stage"
+       [class.is-cutting]="cakeCutting"
+       [class.is-cut]="cakeCut">
+
+    <!-- lueur douce derrière le gâteau -->
+    <span class="cake-stage-aura" aria-hidden="true"></span>
+
+    <!-- gâteau entier, cadré comme un tableau -->
+    <div class="cake-stage-before">
+      <img class="cake-stage-photo"
+           src="assets/birthday-cake.png"
+           alt="Gâteau entier d’anniversaire">
+
+      <span class="cake-flame flame-1" aria-hidden="true"></span>
+      <span class="cake-flame flame-2" aria-hidden="true"></span>
+      <span class="cake-flame flame-3" aria-hidden="true"></span>
+
+      <span class="cake-stage-line" aria-hidden="true"></span>
+
+      <svg class="cake-stage-knife"
+           *ngIf="cakeCutting"
+           viewBox="0 0 60 200"
+           aria-hidden="true">
+        <rect class="knife-handle" x="17" y="2" width="26" height="66" rx="12"/>
+        <rect class="knife-gold" x="9" y="66" width="42" height="9" rx="4"/>
+        <path class="knife-blade" d="M16 77 L44 77 L44 168 L16 198 Z"/>
+        <path class="knife-edge" d="M40 84 L40 162"/>
+      </svg>
+    </div>
+
+    <img class="cake-stage-after"
+         src="assets/cake-scene.png"
+         alt="Gâteau avec une part découpée">
+
+    <span class="cake-stage-flash" aria-hidden="true"></span>
+  </div>
+
+  <button class="cake-action-button"
+          *ngIf="!cakeCut && !cakeCutting"
+          (click)="cutBirthdayCake()">
+    🔪 Découper une part
+  </button>
+
+  <p class="cake-action-hint" *ngIf="cakeCutting">
+    Le couteau découpe doucement le gâteau… ✨
+  </p>
+
+  <p class="cake-action-hint"
+     *ngIf="cakeCut && !cakeSliceEaten && !cakeSliceReady">
+    Voilà ta petite part… ♡
+  </p>
+
+  <button class="cake-action-button gift-open-button"
+          *ngIf="cakeSliceReady && !cakeSliceEaten && !cakeEating"
+          (click)="eatCakeSlice()">
+    🎁 Ouvrir mon cadeau
+  </button>
+
+  <p class="cake-action-hint" *ngIf="cakeEating">
+    Une petite bouchée… 😋
+  </p>
+
+</div>
+          <div class="room-footer-note" *ngIf="!cakeCut">
+            Fais un vœu, Ngoma… 💗
+          </div>
+
+          <div class="room-footer-note" *ngIf="cakeCut && !finalLetterVisible">
+            Ton cadeau t'attend… ♡
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- Lettre finale -->
+      <article class="final-letter-card"
+               *ngIf="finalLetterVisible"
+               role="dialog"
+               aria-modal="true">
+
+        <div class="letter-art">
+          <img src="assets/birthday-letter-art.png"
+               alt="Lettre d'anniversaire décorée">
+        </div>
+
+        <div class="final-letter-copy">
+
+          <span class="completion-kicker">
+            ✦ UNE LETTRE POUR TOI ✦
+          </span>
+
+          <h2>
+            Joyeux anniversaire,<br>
+            <em>Ngoma !</em> ♡
+          </h2>
+
+          <p class="final-english">
+            J’espère que cette nouvelle année t’apportera de belles surprises,
+            des fous rires, des moments précieux et plein de souvenirs
+            qui te feront sourire longtemps.
+          </p>
+
+          <p class="final-french">
+            Tu mérites une journée aussi lumineuse que ton sourire.
+            Continue d'être cette personne drôle, imprévisible et attachante…
+            même si tu es parfois un vrai petit problème. 😌
+          </p>
+
+          <p class="final-flirty">
+            And just between us… someone thinks you make this little world
+            a lot more magical. Don't let it get to your head. 😉
+          </p>
+
+          <div class="signature">
+            — Ton mystérieux créateur de royaume 💜
+          </div>
+
+          <button class="btn-primary redeem-button"
+                  *ngIf="!redeemed"
+                  (click)="redeemTickets()">
+            🎁 Échanger tous mes tickets contre ma surprise
+          </button>
+
+          <div class="redeemed-note" *ngIf="redeemed">
+            ✨ ÉCHANGE VALIDÉ ! Ta surprise t'appartient.
+            Joyeux anniversaire, Ngoma ! ✨
+          </div>
+
+          <button class="reset-link" (click)="replay()">
+            Revoir le royaume ↻
+          </button>
+
+        </div>
+      </article>
+
+    </section>
+
+<div class="ticket-exchange-overlay"
+     *ngIf="ticketExchangeVisible">
+
+  <div class="ticket-exchange-card">
+
+    <span class="ticket-exchange-kicker">
+      ✦ DERNIÈRE ÉTAPE ✦
+    </span>
+
+    <h2>Le passage vers le château !</h2>
+
+    <p>
+      Tes tickets vont ouvrir les portes du royaume.
+      Regarde bien ! 🎟️
+    </p>
+
+    <div class="ticket-flight">
+
+      <div class="ticket-castle-target">🏰</div>
+
+      <span>🎟️</span>
+      <span>🎟️</span>
+      <span>🎟️</span>
+      <span>🎟️</span>
+      <span>🎟️</span>
+      <span>🎟️</span>
+
+    </div>
+
+    <small>Échange de tes tickets en cours…</small>
+
+  </div>
+
+</div>
+
+    <div class="castle-loading-overlay" *ngIf="castleLoading" role="status" aria-live="polite">
+      <div class="castle-loading-card">
+        <img src="assets/birthday-bunny.png" alt="Ton lapin mascotte te félicite">
+        <span class="completion-kicker">✦ FÉLICITATIONS, NGOMA ! ✦</span>
+        <h2>Quelle belle aventure !</h2>
+        <p>Tu as relevé tous les défis du royaume. Ton lapin est tellement fier de toi ! Préparons ta surprise… 🐰</p>
+        <div class="journey-progress-wrap castle-loading-progress">
+          <div class="journey-progress-label"><span>PRÉPARATION DE TA SURPRISE</span><b>{{ castleProgress }}%</b></div>
+          <div class="journey-progress"><i [style.width.%]="castleProgress"></i></div>
+        </div>
+        <small>Le château se prépare à t'accueillir… ✨</small>
+      </div>
+    </div>
+    <div class="castle-transition" *ngIf="castleOpening" aria-label="Les portes du château s’ouvrent">
+      <div class="castle-transition-hall"></div>
+      <div class="castle-door castle-door-left"></div>
+      <div class="castle-door castle-door-right"></div>
+      <div class="castle-transition-caption">Les portes s’ouvrent pour toi, Ngoma… ✨</div>
+    </div>
+  </main>
+  <footer *ngIf="screen !== 'map' && screen !== 'final'">CRÉÉ AVEC ✦, UN PEU DE CODE ET BEAUCOUP D'EFFORT POUR TOI.</footer>
+</div>
