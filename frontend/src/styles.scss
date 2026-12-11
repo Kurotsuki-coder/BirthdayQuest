@@ -3717,3 +3717,120 @@ main > section:not(.birthday-room-screen) {
   from { opacity: 1; }
   to { opacity: 0; }
 }
+
+
+/* ===== RESPONSIVE GLOBAL — BIRTHDAY QUEST ===== */
+@media(max-width:760px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  .app-shell{width:100%;max-width:100%;overflow-x:hidden}
+  img{max-width:100%}
+  button{touch-action:manipulation}
+  .kingdom-fullscreen{width:100%;min-height:100svh;height:auto;overflow:hidden}
+  .kingdom-map-art{background-position:center center;background-size:cover}
+  .birthday-finale{width:100%;min-height:100svh;overflow-y:auto;overflow-x:hidden}
+  .final-letter{box-sizing:border-box}
+  .welcome-letter-overlay{position:fixed;overflow-y:auto;align-items:center}
+  .welcome-letter-layout{width:100%;max-height:94svh}
+  .shell-game,.wheel-area{width:100%;max-width:100%;box-sizing:border-box}
+  .shell-table{width:100%}
+  .wheel-stage{max-width:91vw}
+  .completion-overlay{overflow-y:auto;overflow-x:hidden}
+  .birthday-room-screen{overflow-y:auto;overflow-x:hidden}
+  .room-scene{width:100%;box-sizing:border-box}
+  .final-letter-card{width:100%;box-sizing:border-box}
+}
+@media(max-width:640px){
+  .kingdom-fullscreen{min-height:100svh;height:auto}
+  .kingdom-map-art{background-size:auto 100%;background-position:center}
+  .map-pin button{min-width:92px;padding:7px 5px}
+  .map-pin button>span{font-size:21px}
+  .map-pin button b{font-size:9px}
+  .map-pin button small{font-size:6px}
+  .pin-arcade{left:18%;top:35%}
+  .pin-wheel{left:80%;top:39%}
+  .pin-coaster{left:18%;top:66%}
+  .pin-candy{left:80%;top:68%}
+  .kingdom-hud{left:10px;right:10px;gap:5px}
+  .kingdom-bottom{left:10px;right:10px}
+  .birthday-finale{padding:55px 12px 20px}
+  .final-cake-art{height:clamp(170px,30vh,260px)}
+  .final-letter{padding:18px 14px}
+  .final-letter h2{font-size:clamp(28px,8vw,40px)}
+  .final-letter p{font-size:12px;line-height:1.55}
+  .welcome-letter-overlay{padding:10px}
+  .welcome-letter{width:100%;max-height:92svh;overflow-y:auto;padding:42px 20px 25px}
+  .welcome-letter-layout{flex-direction:column;gap:0;overflow-y:auto}
+  .welcome-letter-layout .welcome-letter{width:100%;flex:none}
+  .welcome-mascot{width:105px;flex:none;margin:0 auto -10px}
+  .welcome-mascot img{max-height:125px}
+  .welcome-mascot-caption{font-size:10px}
+  .completion-card{grid-template-columns:90px minmax(0,1fr);gap:8px;padding:13px}
+  .completion-card>img{max-height:140px}
+  .completion-copy h2{font-size:clamp(23px,6vw,31px)}
+  .completion-copy>p{font-size:11px}
+  .birthday-room-screen{padding:7px}
+  .room-scene{min-height:calc(100svh - 14px);padding:12px;gap:12px}
+  .room-title h1{font-size:clamp(22px,6vw,29px)}
+  .room-welcome-bunny{max-width:100%;gap:6px}
+  .room-welcome-bunny img{width:75px;height:95px}
+  .room-speech{font-size:11px;padding:9px 10px}
+  .birthday-cake-button img{width:min(85vw,340px);height:clamp(175px,30vh,230px)}
+  .room-footer-note{font-size:12px;text-align:center}
+  .final-letter-card{grid-template-columns:1fr;gap:8px;padding:12px}
+  .letter-art img{max-height:160px;object-fit:contain}
+  .final-letter-copy h2{font-size:30px}
+  .final-letter-copy p{font-size:12px;line-height:1.5}
+  .shell-game{padding:12px 7px}
+  .shell-table{height:220px}
+  .shell-cup{width:68px}
+  .wheel-area{gap:12px;padding:15px 4px}
+  .wheel-stage{width:min(88vw,390px)}
+  .wheel-label{font-size:7px;width:76px;margin-left:-38px}
+  .wheel-hub{width:66px;height:66px}
+  .wheel-outcome{padding:15px 10px}
+}
+@media(max-width:400px){
+  .kingdom-brand{left:70px;top:16px}
+  .kingdom-brand b{font-size:14px}
+  .kingdom-brand small{font-size:5px}
+  .hamburger-button{width:40px;height:40px;left:10px;top:12px}
+  .kingdom-hud{top:68px}
+  .hud-ticket{padding:5px 7px}
+  .hud-ticket b{font-size:11px}
+  .hud-progress{min-width:78px;padding:6px}
+  .hud-sound{width:32px;height:32px}
+  .kingdom-welcome{top:122px;font-size:10px}
+  .map-pin button{min-width:82px;padding:6px 4px}
+  .map-pin button>span{font-size:18px}
+  .map-pin button b{font-size:8px}
+  .map-pin button small{font-size:5px}
+  .pin-arcade{left:17%}
+  .pin-wheel{left:82%}
+  .pin-coaster{left:17%}
+  .pin-candy{left:82%}
+  .companion-tip p{font-size:8px}
+  .treasure-button b{font-size:10px}
+  .completion-card{grid-template-columns:72px minmax(0,1fr);padding:10px}
+  .completion-card>img{max-height:115px}
+  .completion-copy h2{font-size:22px}
+  .completion-copy>p{font-size:10px}
+  .birthday-cake-button img{width:82vw}
+  .shell-cup{width:60px}
+  .wheel-stage{width:86vw}
+}
+@media(max-height:650px) and (max-width:760px){
+  .kingdom-fullscreen{min-height:650px}
+  .kingdom-hud{top:65px}
+  .kingdom-welcome{top:120px}
+  .birthday-room-screen{align-items:start}
+  .room-scene{min-height:620px}
+  .welcome-letter-overlay{align-items:start}
+  .welcome-letter{max-height:90svh}
+}
+@media(hover:none){
+  .letter-close-button:hover,.birthday-cake-button:hover:not(:disabled){transform:none}
+  .shell-cup.cup-active:hover{top:58px}
+}
+.final-flirty p{margin:10px 0}
+.final-love{margin-top:22px!important;font-size:clamp(23px,5vw,34px)!important;font-weight:900;color:#c45b88!important;letter-spacing:2px;text-shadow:0 2px 12px #e9a5c855;animation:lovePulse 1.8s ease-in-out infinite alternate}
+@keyframes lovePulse{to{transform:scale(1.04);text-shadow:0 3px 20px #e98dbb}}
