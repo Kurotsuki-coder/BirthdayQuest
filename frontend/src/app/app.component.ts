@@ -96,6 +96,7 @@ export class AppComponent implements OnDestroy {
   confetti: { x: number; dx: number; rot: number; delay: number; dur: number; size: number; color: string }[] = [];
   private confettiTimer: ReturnType<typeof setTimeout> | null = null;
   toastMessage = '';
+  private toastTimer: ReturnType<typeof setTimeout> | null = null;
   redeemed = false;
   completionPopupVisible = false;
   castleOpening = false;
@@ -533,8 +534,12 @@ spinWheel(): void {
     }
   }
   showToast(message: string): void {
+    if (this.toastTimer) window.clearTimeout(this.toastTimer);
     this.toastMessage = message;
-    window.setTimeout(() => this.toastMessage = '', 3200);
+    this.toastTimer = window.setTimeout(() => {
+      this.toastMessage = '';
+      this.toastTimer = null;
+    }, 2000);
   }
   navigateMenu(item: string): void {
     this.menuOpen = false;

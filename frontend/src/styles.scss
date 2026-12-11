@@ -3834,3 +3834,14 @@ main > section:not(.birthday-room-screen) {
 .final-flirty p{margin:10px 0}
 .final-love{margin-top:22px!important;font-size:clamp(23px,5vw,34px)!important;font-weight:900;color:#c45b88!important;letter-spacing:2px;text-shadow:0 2px 12px #e9a5c855;animation:lovePulse 1.8s ease-in-out infinite alternate}
 @keyframes lovePulse{to{transform:scale(1.04);text-shadow:0 3px 20px #e98dbb}}
+.kingdom-toast{
+  position:fixed;
+  z-index:1000;
+  left:50%;
+  top:max(72px,calc(env(safe-area-inset-top) + 68px));
+  bottom:auto;
+  width:min(90vw,520px);
+  max-width:520px;
+  transform:translateX(-50%);
+  pointer-events:none;
+}
