@@ -3,8 +3,8 @@ FROM php:8.3-apache
 ENV PORT=10000
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 
-RUN apt-get update && apt-get install -y --no-install-recommends unzip git libzip-dev \
-    && docker-php-ext-install pdo_sqlite mbstring zip \
+RUN apt-get update && apt-get install -y --no-install-recommends unzip git libzip-dev libonig-dev libxml2-dev \
+    && docker-php-ext-install pdo pdo_sqlite mbstring zip xml \
     && a2enmod rewrite \
     && sed -ri 's/Listen 80/Listen 10000/' /etc/apache2/ports.conf \
     && sed -ri 's/:80>/:10000>/' /etc/apache2/sites-available/000-default.conf \
