@@ -113,6 +113,22 @@ export class AppComponent implements OnDestroy {
   cakeEating = false;
   cakeSliceEaten = false;
   finalLetterVisible = false;
+  endingChoiceVisible = false;
+  endingCinematic = false;
+  endingFrame = 0;
+  freePlayMode = false;
+  private endingTimer: ReturnType<typeof setInterval> | null = null;
+  readonly endingFrames = Array.from({ length: 8 }, (_, index) => `assets/farewell-${String(index + 2).padStart(2, '0')}.jpg`);
+  readonly endingCaptions = [
+    'Regarde une dernière fois ce royaume que tu as fait vivre… ✨',
+    'Même le lapin a du mal à te dire au revoir. 🐰',
+    'Les portes du château se referment doucement…',
+    'Le royaume garde précieusement le souvenir de ton passage.',
+    'Et sous les étoiles, une dernière surprise t’attend…',
+    'Joyeux anniversaire, Ngoma ! 💗',
+    'Tu connais maintenant la magie que tu laisses derrière toi…',
+    'THE END · Merci d’avoir joué. ♡'
+  ];
   welcomeLetterOpen = false;
   rewardVisible = false;
   ticketPopupVisible = false;
@@ -171,6 +187,46 @@ export class AppComponent implements OnDestroy {
 
   get progressPercent(): number {
     return Math.round((this.quest.completedCount / 4) * 100);
+  }
+
+  isGameLocked(id: GameId): boolean {
+    return !this.freePlayMode && this.quest.isDone(id);
+  }
+
+  finishLetterReading(): void {
+    this.endingChoiceVisible = true;
+    this.tone(880, .18);
+  }
+
+  returnToKingdom(): void {
+    if (this.endingTimer) window.clearInterval(this.endingTimer);
+    this.endingTimer = null;
+    this.endingCinematic = false;
+    this.endingChoiceVisible = false;
+    this.freePlayMode = true;
+    this.completionPopupVisible = false;
+    this.screen = 'map';
+    this.game = null;
+    this.menuOpen = false;
+    this.showToast('Mode exploration activé ! Joue autant que tu veux, sans gagner de tickets. 🐰');
+    this.tone(740, .2);
+  }
+
+  quitKingdom(): void {
+    this.endingChoiceVisible = false;
+    this.endingCinematic = true;
+    this.endingFrame = 0;
+    this.tone(520, .25);
+    if (this.endingTimer) window.clearInterval(this.endingTimer);
+    this.endingTimer = window.setInterval(() => {
+      if (this.endingFrame < this.endingFrames.length - 1) {
+        this.endingFrame++;
+        this.tone(520 + this.endingFrame * 45, .12);
+      } else {
+        if (this.endingTimer) window.clearInterval(this.endingTimer);
+        this.endingTimer = null;
+      }
+    }, window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 900 : 2300);
   }
 
   goToCastle(): void {
@@ -245,6 +301,8 @@ export class AppComponent implements OnDestroy {
           this.cakeEating = false;
           this.cakeSliceEaten = false;
           this.finalLetterVisible = false;
+          this.endingChoiceVisible = false;
+          this.endingCinematic = false;
           this.cakeSceneVisible = false;
           this.castleWelcomeVisible = true;
 
@@ -432,9 +490,17 @@ export class AppComponent implements OnDestroy {
   }
   closeWelcomeLetter(): void { this.welcomeLetterOpen = false; }
   finish(id: GameId, message: string): void {
+    this.result = message;
+    if (this.freePlayMode) {
+      this.rewardVisible = false;
+      this.ticketPopupVisible = false;
+      this.burstConfetti(18);
+      this.tone(760, .16);
+      return;
+    }
+
     const alreadyCompleted = this.quest.isDone(id);
     this.quest.complete(id);
-    this.result = message;
     if (!alreadyCompleted) {
       this.rewardVisible = true;
       this.showTicketGain();
@@ -458,7 +524,7 @@ export class AppComponent implements OnDestroy {
     this.shellMessage = 'Observe bien la balle sous un gobelet.';
   }
   startCupShuffle(): void {
-    if (this.shellPhase !== 'ready' || this.quest.isDone('cups')) return;
+    if (this.shellPhase !== 'ready' || this.isGameLocked('cups')) return;
     this.shellPhase = 'shuffle';
     this.cupBallVisible = false;
     this.cupsRevealed = false;
@@ -487,7 +553,7 @@ export class AppComponent implements OnDestroy {
     }, 620);
   }
   chooseCup(index: number): void {
-    if (this.shellPhase !== 'guess' || this.quest.isDone('cups')) return;
+    if (this.shellPhase !== 'guess' || this.isGameLocked('cups')) return;
     this.shellSelectedCup = index;
     this.shellPhase = 'reveal';
     this.cupsRevealed = true;
@@ -502,7 +568,7 @@ export class AppComponent implements OnDestroy {
   }
 
 spinWheel(): void {
-  if (this.spinning || this.quest.isDone('wheel')) return;
+  if (this.spinning || this.isGameLocked('wheel')) return;
   this.spinning = true;
   this.wheelOutcomeMessage = '';
   this.wheelWon = false;
@@ -579,6 +645,9 @@ spinWheel(): void {
     this.stopClawMovement();
     this.clearClawTimers();
     this.quest.reset();
+    this.freePlayMode = false;
+    this.endingChoiceVisible = false;
+    this.endingCinematic = false;
     this.redeemed = false;
     this.completionPopupVisible = false;
     this.cakeCut = false;
@@ -946,7 +1015,7 @@ retryBalloonGame(): void {
       { id: 8, emoji: '⭐', name: 'Étoile', message: 'Une étoile rien que pour toi. Continue de briller à ta manière. ✨', x: 87, y: 66, collected: false }
     ];
 
-    if (this.quest.isDone('claw')) {
+    if (this.isGameLocked('claw')) {
       this.clawPhase = 'won';
       this.clawWonPrize = '🎁';
       this.clawMessage = 'Tu as déjà gagné ton cadeau ! 🎁';
@@ -957,14 +1026,14 @@ retryBalloonGame(): void {
   }
 
   moveClaw(direction: ClawDirection, distance = 2): void {
-    if (this.clawPhase !== 'aiming' || this.quest.isDone('claw')) return;
+    if (this.clawPhase !== 'aiming' || this.isGameLocked('claw')) return;
 
     if (direction === 'left') this.clawX = Math.max(8, this.clawX - distance);
     if (direction === 'right') this.clawX = Math.min(92, this.clawX + distance);
   }
 
   startClawMovement(direction: ClawDirection): void {
-    if (this.clawPhase !== 'aiming' || this.quest.isDone('claw')) return;
+    if (this.clawPhase !== 'aiming' || this.isGameLocked('claw')) return;
     if (this.clawHeldDirections.has(direction)) return;
 
     this.clawHeldDirections.add(direction);
@@ -1061,7 +1130,7 @@ retryBalloonGame(): void {
   }
 
   grabClawPrize(): void {
-    if (this.clawPhase !== 'aiming' || this.quest.isDone('claw')) return;
+    if (this.clawPhase !== 'aiming' || this.isGameLocked('claw')) return;
 
     this.stopClawMovement();
 
@@ -1157,7 +1226,7 @@ retryBalloonGame(): void {
   }
 
   retryClawMachine(): void {
-    if (this.quest.isDone('claw')) return;
+    if (this.isGameLocked('claw')) return;
     this.resetClawMachine();
   }
 
@@ -1175,6 +1244,7 @@ retryBalloonGame(): void {
     if (this.ticketExchangeTimer) {
       window.clearTimeout(this.ticketExchangeTimer);
     }
+    if (this.endingTimer) window.clearInterval(this.endingTimer);
     if (this.musicFadeTimer) window.clearInterval(this.musicFadeTimer);
     this.backgroundMusic?.pause();
     this.birthdayMusic?.pause();

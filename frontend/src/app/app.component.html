@@ -144,16 +144,16 @@
       <div class="kingdom-map-art" aria-label="Carte du royaume magique">
         <div class="map-vignette"></div>
         <div class="map-pin pin-arcade">
-          <button (click)="openGame('cups')" [class.visited]="quest.isDone('cups')"><span>🥤</span><b>Les gobelets magiques</b><small>{{quest.isDone('cups') ? 'ATTRACTION VALIDÉE ✓' : 'RETROUVE LA BALLE · +3 TICKETS'}}</small></button>
+          <button (click)="openGame('cups')" [class.visited]="!freePlayMode && quest.isDone('cups')"><span>🥤</span><b>Les gobelets magiques</b><small>{{freePlayMode ? 'MODE LIBRE · SANS TICKETS' : quest.isDone('cups') ? 'ATTRACTION VALIDÉE ✓' : 'RETROUVE LA BALLE · +3 TICKETS'}}</small></button>
         </div>
         <div class="map-pin pin-wheel">
-          <button (click)="openGame('wheel')" [class.visited]="quest.isDone('wheel')"><span>🎡</span><b>La roue des rêves</b><small>{{quest.isDone('wheel') ? 'ATTRACTION VALIDÉE ✓' : 'TENTE TA CHANCE'}}</small></button>
+          <button (click)="openGame('wheel')" [class.visited]="!freePlayMode && quest.isDone('wheel')"><span>🎡</span><b>La roue des rêves</b><small>{{freePlayMode ? 'MODE LIBRE · SANS TICKETS' : quest.isDone('wheel') ? 'ATTRACTION VALIDÉE ✓' : 'TENTE TA CHANCE'}}</small></button>
         </div>
         <div class="map-pin pin-coaster">
-          <button (click)="openGame('balloons')" [class.visited]="quest.isDone('balloons')"><span>🎈</span><b>Éclate-ballons</b><small>{{quest.isDone('balloons') ? 'ATTRACTION VALIDÉE ✓' : 'FAIS ÉCLATER LES BALLONS'}}</small></button>
+          <button (click)="openGame('balloons')" [class.visited]="!freePlayMode && quest.isDone('balloons')"><span>🎈</span><b>Éclate-ballons</b><small>{{freePlayMode ? 'MODE LIBRE · SANS TICKETS' : quest.isDone('balloons') ? 'ATTRACTION VALIDÉE ✓' : 'FAIS ÉCLATER LES BALLONS'}}</small></button>
         </div>
         <div class="map-pin pin-candy">
-          <button (click)="openGame('claw')" [class.visited]="quest.isDone('claw')"><span>🧸</span><b>Machine à cadeaux</b><small>{{quest.isDone('claw') ? 'ATTRACTION VALIDÉE ✓' : 'UN CADEAU T’ATTEND'}}</small></button>
+          <button (click)="openGame('claw')" [class.visited]="!freePlayMode && quest.isDone('claw')"><span>🧸</span><b>Machine à cadeaux</b><small>{{freePlayMode ? 'MODE LIBRE · SANS TICKETS' : quest.isDone('claw') ? 'ATTRACTION VALIDÉE ✓' : 'UN CADEAU T’ATTEND'}}</small></button>
         </div>
         <button class="map-center-label castle-hotspot" (click)="openCastle()" [disabled]="quest.completedCount !== 4" [class.castle-unlocked]="quest.completedCount === 4">
           <span>🏰</span><b>LE CHÂTEAU</b><small>{{quest.completedCount === 4 ? 'CLIQUE POUR TA SURPRISE ✨' : 'VERROUILLÉ · 4/4'}}</small>
@@ -212,7 +212,7 @@
           <p>Une petite balle magique, trois gobelets dorés. Observe bien leur mélange, puis retrouve sous lequel se cache la balle !</p>
 
           <div class="shell-game">
-            <div class="shell-instruction" [class.instruction-won]="quest.isDone('cups')">{{shellMessage}}</div>
+            <div class="shell-instruction" [class.instruction-won]="!freePlayMode && quest.isDone('cups')">{{shellMessage}}</div>
             <div class="shell-table" [class.table-shuffling]="shellPhase === 'shuffle'">
               <div class="shell-ball" [class.ball-visible]="cupBallVisible"
                    [style.left.%]="cupPositions[ballUnderCup]" aria-label="Balle magique"></div>
@@ -223,7 +223,7 @@
                       [class.intro-lifted]="shellPhase === 'ready' && cupId === ballUnderCup"
                       [class.lifted]="cupsRevealed && (shellSelectedCup === cupId || ballUnderCup === cupId)"
                       [class.cup-active]="shellPhase === 'guess'"
-                      [disabled]="shellPhase !== 'guess' || quest.isDone('cups')"
+                      [disabled]="shellPhase !== 'guess' || isGameLocked('cups')"
                       (click)="chooseCup(cupId)" [attr.aria-label]="'Choisir le gobelet ' + (cupId + 1)">
                 <span class="cup-rim"></span>
                 <span class="cup-body"><i>✦</i><b>♛</b><i>✦</i></span>
@@ -233,11 +233,11 @@
             </div>
 
             <div class="shell-controls">
-              <button class="btn-dark" *ngIf="shellPhase === 'ready' && !quest.isDone('cups')" (click)="startCupShuffle()">Cacher la balle et mélanger ✨</button>
+              <button class="btn-dark" *ngIf="shellPhase === 'ready' && !isGameLocked('cups')" (click)="startCupShuffle()">Cacher la balle et mélanger ✨</button>
               <div class="shell-watching" *ngIf="shellPhase === 'shuffle'"><span class="tiny-orbit">✧</span> La magie opère… reste bien attentive !</div>
               <div class="shell-watching" *ngIf="shellPhase === 'guess'">Choisis un gobelet… fais confiance à ton instinct ! 👀</div>
-              <button class="btn-dark" *ngIf="shellPhase === 'reveal' && !quest.isDone('cups')" (click)="resetShellRound()">Recommencer ↻</button>
-              <div class="shell-complete" *ngIf="quest.isDone('cups')">REINE DE LA MAGIE · +3 TICKETS ✦</div>
+              <button class="btn-dark" *ngIf="shellPhase === 'reveal' && !isGameLocked('cups')" (click)="resetShellRound()">Recommencer ↻</button>
+              <div class="shell-complete" *ngIf="isGameLocked('cups')">REINE DE LA MAGIE · +3 TICKETS ✦</div>
             </div>
           </div>
         </ng-container>
@@ -451,8 +451,8 @@
               </div>
             </div>
 
-            <button class="btn-dark wheel-spin-button" (click)="spinWheel()" [disabled]="spinning || quest.isDone('wheel')">
-              {{quest.isDone('wheel') ? 'Message révélé ✓' : spinning ? 'La roue tourne…' : 'Lancer la grande roue ✨'}}
+            <button class="btn-dark wheel-spin-button" (click)="spinWheel()" [disabled]="spinning || isGameLocked('wheel')">
+              {{isGameLocked('wheel') ? 'Message révélé ✓' : spinning ? 'La roue tourne…' : 'Lancer la grande roue ✨'}}
             </button>
 
             <div class="wheel-outcome" *ngIf="wheelOutcomeMessage" [class.wheel-outcome-lost]="!wheelWon" [class.wheel-outcome-won]="wheelWon">
@@ -646,7 +646,7 @@
 
             <!-- Déjà gagné -->
             <div class="claw-end-panel"
-                *ngIf="clawPhase === 'won' && quest.isDone('claw') && !result">
+                *ngIf="clawPhase === 'won' && isGameLocked('claw') && !result">
 
               <div class="claw-end-icon">🎁</div>
 
@@ -849,6 +849,22 @@
 
       </div>
 
+            <!-- CÉLÉBRATION FINALE POUR NGOMA -->
+      <div class="final-celebration"
+           *ngIf="finalLetterVisible"
+           aria-hidden="true">
+        <div class="final-celebration-glow"></div>
+        <span class="final-star star-one">✦</span>
+        <span class="final-star star-two">✧</span>
+        <span class="final-star star-three">✦</span>
+        <span class="final-star star-four">✧</span>
+        <span class="final-heart heart-one">♥</span>
+        <span class="final-heart heart-two">♥</span>
+        <span class="final-heart heart-three">♥</span>
+        <span class="final-firework firework-one">✺</span>
+        <span class="final-firework firework-two">✺</span>
+        <span class="final-firework firework-three">✺</span>
+      </div>
 
       <!-- Lettre finale -->
       <article class="final-letter-card"
@@ -894,8 +910,14 @@
           </div>
 
           <div class="signature">
-            — Ton mystérieux créateur de royaume 💜
+            — Ta victime préférée ❤️, 
           </div>
+
+          <button class="btn-primary finish-reading-button"
+                  *ngIf="!endingChoiceVisible"
+                  (click)="finishLetterReading()">
+            J’ai terminé ma lecture ♡
+          </button>
 
           <button class="btn-primary redeem-button"
                   *ngIf="!redeemed"
@@ -908,12 +930,34 @@
             Joyeux anniversaire, Ngoma ! ✨
           </div>
 
-          <button class="reset-link" (click)="replay()">
-            Revoir le royaume ↻
-          </button>
 
         </div>
       </article>
+
+      <!-- CHOIX APRÈS LA LETTRE -->
+      <div class="kingdom-ending-choice" *ngIf="endingChoiceVisible && !endingCinematic" role="dialog" aria-modal="true">
+        <div class="ending-choice-card">
+          <img src="assets/farewell-01.jpg" alt="Le lapin royal te dit au revoir dans le royaume magique">
+          <span class="completion-kicker">✦ AVANT DE NOUS QUITTER ✦</span>
+          <h2>Tu souhaites revenir dans le royaume ou le quitter ?</h2>
+          <p>Le royaume restera ouvert pour toi. Tu peux revenir jouer autant que tu le souhaites, sans gagner de tickets. 💜</p>
+          <div class="ending-choice-actions">
+            <button class="ending-return-button" (click)="returnToKingdom()">👑 Revenir dans le royaume</button>
+            <button class="ending-quit-button" (click)="quitKingdom()">🚪 Quitter le royaume</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CINÉMATIQUE D’ADIEU -->
+      <div class="farewell-cinematic" *ngIf="endingCinematic" role="status" aria-live="polite">
+        <div class="farewell-scene" [class.farewell-last-scene]="endingFrame === endingFrames.length - 1">
+          <img [src]="endingFrames[endingFrame]" [alt]="endingCaptions[endingFrame]">
+          <div class="farewell-caption" *ngIf="endingFrame !== endingFrames.length - 1">{{endingCaptions[endingFrame]}}</div>
+          <div class="farewell-end-title" *ngIf="endingFrame === endingFrames.length - 1">
+            <p>Merci d’avoir exploré ce petit royaume, Ngoma. Joyeux anniversaire. ♡</p>
+          </div>
+        </div>
+      </div>
 
     </section>
 

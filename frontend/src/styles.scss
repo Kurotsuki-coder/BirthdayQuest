@@ -3845,3 +3845,56 @@ main > section:not(.birthday-room-screen) {
   transform:translateX(-50%);
   pointer-events:none;
 }
+/* ===== CÉLÉBRATION FINALE POUR NGOMA ===== */
+.final-celebration{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at center,#e9a5cf22,transparent 65%);animation:celebrationAppear 1.5s ease both}
+.final-celebration-glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#ffdbef38,transparent 55%);animation:finalGlow 3s ease-in-out infinite alternate}
+.final-star,.final-heart,.final-firework{position:absolute;display:block;opacity:0}
+.final-star{color:#ffe5a6;font-size:clamp(22px,4vw,42px);animation:finalStarReveal 3s ease-in-out infinite}
+.star-one{top:12%;left:12%;animation-delay:.2s}
+.star-two{top:22%;right:13%;animation-delay:.8s}
+.star-three{bottom:14%;left:17%;animation-delay:1.2s}
+.star-four{bottom:20%;right:15%;animation-delay:1.7s}
+.final-heart{color:#f5a5cc;font-size:clamp(20px,3vw,34px);text-shadow:0 0 18px #f5a5cc;animation:finalHeartFloat 5s ease-in-out infinite}
+.heart-one{left:8%;top:48%;animation-delay:.4s}
+.heart-two{right:9%;top:58%;animation-delay:1.5s}
+.heart-three{left:48%;bottom:5%;animation-delay:2.2s}
+.final-firework{color:#ffe3a3;font-size:clamp(35px,6vw,65px);text-shadow:0 0 25px #ffe3a3;animation:finalFirework 2.8s ease-out infinite}
+.firework-one{top:13%;left:35%}
+.firework-two{top:35%;right:7%;animation-delay:.9s}
+.firework-three{bottom:10%;right:35%;animation-delay:1.8s}
+@keyframes celebrationAppear{from{opacity:0}to{opacity:1}}
+@keyframes finalGlow{to{opacity:.45;transform:scale(1.12)}}
+@keyframes finalStarReveal{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(90deg)}}
+@keyframes finalHeartFloat{0%,100%{opacity:0;transform:translateY(18px) scale(.7)}35%,75%{opacity:.85;transform:translateY(-18px) scale(1)}}
+@keyframes finalFirework{0%{opacity:0;transform:scale(.2) rotate(0)}25%{opacity:1;transform:scale(1.2) rotate(45deg)}65%{opacity:.8;transform:scale(1) rotate(90deg)}100%{opacity:0;transform:scale(1.7) rotate(135deg)}}
+@media(max-width:640px){.final-star{font-size:23px}.final-heart{font-size:20px}.final-firework{font-size:38px}}
+@media(prefers-reduced-motion:reduce){.final-celebration,.final-celebration *{animation:none!important}.final-star,.final-heart,.final-firework{opacity:.65}}
+/* ===== FIN DE L'AVENTURE : CHOIX ET CINEMATIQUE D'ADIEU ===== */
+.finish-reading-button{display:block;margin:22px auto 10px;min-width:min(290px,100%)}
+.kingdom-ending-choice,.farewell-cinematic{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:22px;background:rgba(17,10,35,.82);backdrop-filter:blur(12px)}
+.ending-choice-card{width:min(650px,100%);max-height:92vh;overflow:auto;text-align:center;padding:clamp(20px,4vw,38px);border:2px solid #f7d99a;border-radius:28px;background:linear-gradient(155deg,#fff0df,#f5c9dc 58%,#d9c5f0);color:#49345e;box-shadow:0 30px 100px #080514aa,0 0 0 7px #f7d99a22;animation:endingCardIn .7s cubic-bezier(.2,.8,.2,1) both}
+.ending-choice-card>img{display:block;width:100%;height:clamp(145px,27vh,220px);object-fit:cover;object-position:center 24%;border-radius:18px;margin-bottom:22px;box-shadow:0 12px 28px #43274b35}
+.ending-choice-card .completion-kicker{color:#a35b88}
+.ending-choice-card h2{font:700 clamp(25px,4vw,38px)/1.15 'Playfair Display',serif;margin:12px 0;color:#4a2c5d}
+.ending-choice-card p{max-width:490px;margin:0 auto 24px;line-height:1.7;color:#68476c;font-size:14px}
+.ending-choice-actions{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.ending-return-button,.ending-quit-button{border:1px solid #fff8;border-radius:999px;padding:14px 22px;font:800 13px 'DM Sans',sans-serif;cursor:pointer;box-shadow:0 9px 22px #39234735;transition:transform .2s,filter .2s}
+.ending-return-button{color:#fff;background:linear-gradient(120deg,#e94f83,#b94ca8)}
+.ending-quit-button{color:#fff;background:linear-gradient(120deg,#8053bd,#553b8d)}
+.ending-return-button:hover,.ending-quit-button:hover{transform:translateY(-3px);filter:brightness(1.08)}
+.farewell-cinematic{background:#090b25;padding:clamp(10px,3vw,30px)}
+.farewell-scene{position:relative;width:min(1100px,100%);height:min(88vh,760px);overflow:hidden;border:2px solid #f7d99a;border-radius:22px;background:#17102e;box-shadow:0 30px 100px #000b;animation:endingCardIn .8s ease both}
+.farewell-scene>img{display:block;width:100%;height:100%;object-fit:contain;background:#11102c;animation:farewellImageIn .8s ease both}
+.farewell-caption{position:absolute;left:50%;bottom:clamp(14px,4vh,36px);transform:translateX(-50%);width:min(90%,700px);padding:14px 20px;text-align:center;border:1px solid #f7d99a;border-radius:18px;background:#281b45d9;color:#fff4e6;font:600 clamp(14px,2vw,20px)/1.4 'Playfair Display',serif;box-shadow:0 8px 30px #0007;backdrop-filter:blur(8px)}
+.farewell-last-scene>img{filter:brightness(.78)}
+.farewell-end-title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:#fff2d6;background:linear-gradient(180deg,#17102a22,#17102a77)}
+.farewell-end-title>span{font-size:clamp(35px,8vw,70px);color:#f7d99a;text-shadow:0 0 28px #ffe6a6}
+.farewell-end-title h2{font:800 clamp(48px,10vw,100px)/1 'Playfair Display',serif;letter-spacing:.08em;margin:12px 0;text-shadow:0 4px 30px #170c3b}
+.farewell-end-title p{max-width:600px;font:600 clamp(14px,2vw,20px)/1.6 'Playfair Display',serif;text-shadow:0 2px 10px #100b25}
+.farewell-end-title .ending-return-button{margin-top:18px}
+@keyframes endingCardIn{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes farewellImageIn{from{opacity:.25;transform:scale(1.035)}to{opacity:1;transform:scale(1)}}
+@media(max-width:600px){.ending-choice-card{border-radius:20px}.ending-choice-actions{flex-direction:column}.ending-choice-actions button{width:100%}.farewell-scene{height:82vh;border-radius:14px}.farewell-caption{width:calc(100% - 24px);bottom:12px;padding:11px 13px}.farewell-end-title p{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.ending-choice-card,.farewell-scene,.farewell-scene>img{animation:none!important}.ending-return-button,.ending-quit-button{transition:none}}
+.farewell-last-scene .farewell-end-title{justify-content:flex-end;padding-bottom:clamp(18px,5vh,42px);background:linear-gradient(180deg,transparent 55%,#100b2bc9)}
+.farewell-last-scene .farewell-end-title p{margin:0;font-size:clamp(12px,1.8vw,18px)}
