@@ -1,1 +1,5 @@
-export const environment = { production: true, apiBaseUrl: '/api' };
+
+export const environment = {
+  production: true,
+  apiBaseUrl: 'https://birthdayquest-api.onrender.com/api'
+};
